@@ -1,7 +1,7 @@
-import { formats, intentSurveyUrls, pageLabels, riddles, samples, tracks } from './content.js';
+import { formats, intentSurveyUrls, pageLabels, partnershipSurveyUrl, riddles, samples, tracks } from './content.js';
 import { cardDetails, cardNumber, escapeText, galleryCard } from './cards.js';
 import { request } from './public-api.js';
-import { resolveRoute } from './route-state.js';
+import { resolveRoute, sharedProfileId } from './route-state.js';
 import { renderPeoplePage } from './people.js';
 import { renderMatchPage } from './match.js';
 
@@ -82,13 +82,18 @@ function go(hash, replace = false) {
 
 function renderRoute() {
   const previous = state.route;
-  const route = resolveRoute(location.hash);
+  if (location.hash && sharedProfileId(location.pathname)) {
+    history.replaceState(null, '', '/' + location.hash);
+  }
+  const route = resolveRoute(location.hash, location.pathname);
   if (route.replaceHash) history.replaceState(null, '', route.replaceHash);
   if (route.page === 'intent' && Object.hasOwn(intentSurveyUrls, route.group)) {
     location.replace(intentSurveyUrls[route.group]);
     return;
   }
   state.route = route;
+  document.body.dataset.currentPage = route.page;
+  document.body.toggleAttribute('data-shared-profile', Boolean(route.shared));
   const changedPage = previous?.page !== route.page;
   $$('.view').forEach(view => { view.hidden = view.dataset.page !== route.page; });
   const navPage = ['analysis', 'me'].includes(route.page) ? 'center'
@@ -107,7 +112,17 @@ function renderRoute() {
     if (changedPage) loadWall();
     if (route.card) openCard(route);
   }
-  if (route.page === 'riddles') renderRiddles();
+  if (route.page === 'riddles') {
+    if (route.riddle) {
+      const active = riddles.find(riddle => riddle.id === route.riddle);
+      state.riddleId = active.id;
+      if (state.riddleFilter !== 'all' && active.kind !== state.riddleFilter) {
+        state.riddleFilter = 'all';
+        setPressed($('#riddle-filters'), 'data-filter', state.riddleFilter);
+      }
+    }
+    renderRiddles();
+  }
   if (route.page === 'join') renderJoin(route);
   if (route.page === 'me') loadBooth();
   if (route.page === 'intent') {
@@ -179,14 +194,14 @@ function renderRiddles() {
   const active = list.find(item => item.id === state.riddleId) ?? list[0];
   state.riddleId = active.id;
   $('#riddle-list').innerHTML = list.map(item =>
-    `<button type="button" class="riddle-tab" data-riddle="${item.id}" aria-controls="riddle-detail"
+    `<button type="button" class="riddle-tab" data-riddle="${item.id}" aria-controls="riddle-detail riddle-options"
        aria-pressed="${item === active}"><small>${item.topic}</small><span>${item.title}</span></button>`
   ).join('');
-  $('#riddle-detail').innerHTML = `<p class="kicker">${active.kind === 'cosmic' ? '宇宙灯谜' : '真实情境'} · ${active.topic}</p>
-    <h2 tabindex="-1">${active.title}</h2><p>${active.story}</p>
-    <div class="answers" aria-label="选择一个做法">${active.choices.map((choice, index) =>
-      `<button class="answer" type="button" data-choice="${index}" aria-pressed="false">${choice.text}<span aria-hidden="true">→</span></button>`
-    ).join('')}</div>`;
+  const title = escapeText(active.title).replaceAll('，', '，<wbr>');
+  $('#riddle-detail').innerHTML = `<h2 tabindex="-1">${title}</h2><p>${active.story}</p>`;
+  $('#riddle-options').innerHTML = active.choices.map((choice, index) =>
+    `<button class="answer" type="button" data-choice="${index}" aria-pressed="false">${choice.text}</button>`
+  ).join('');
   renderRiddleAnswer();
 }
 
@@ -194,18 +209,16 @@ function renderRiddleAnswer() {
   const result = $('#riddle-result');
   const active = riddles.find(item => item.id === state.riddleId);
   const index = state.ticket?.id === active.id ? state.ticket.choice : -1;
-  setPressed($('#riddle-detail'), 'data-choice', index);
+  setPressed($('#riddle-options'), 'data-choice', index);
   result.hidden = index === -1;
   if (index === -1) {
     result.replaceChildren();
     return;
   }
   const choice = active.choices[index];
-  result.innerHTML = `<p class="kicker">半张暗牌 · ${active.topic}</p><h2>${choice.signal}</h2>
-    <p>${choice.note}</p>
-    <blockquote>“${choice.say}”</blockquote>
-    ${state.ticketSaved ? '' : '<p class="feedback">浏览器无法保存暗牌，刷新前仍可在提交作品时附上。</p>'}
-    <a class="text-link" href="#/experience">去体验馆认识大家 <span aria-hidden="true">→</span></a>`;
+  result.innerHTML = `<h3>可以这么开口</h3>
+    <blockquote>“${choice.say}”</blockquote><p>${choice.note}</p>
+    ${state.ticketSaved ? '' : '<p class="feedback">浏览器无法保存暗牌，刷新前仍可在提交作品时附上。</p>'}`;
 }
 
 function updateTicketFields() {
@@ -360,11 +373,11 @@ siteNav.addEventListener('keydown', event => {
   }
 });
 
-for (const [selector, endpoint, success] of [
-  ['#interest-form', '/api/interest', '已登记'],
-  ['#partner-form', '/api/partnership', '合作意向已收到'],
-]) {
-  const form = $(selector);
+{
+  // 合作意向已改由飞书问卷承接，站内只保留「还没想好」的意向登记表单。
+  const form = $('#interest-form');
+  const endpoint = '/api/interest';
+  const success = '已登记';
   const fields = form.elements;
   const message = form.querySelector('[role="status"]');
   const submit = form.querySelector('[type="submit"]');
@@ -390,6 +403,12 @@ for (const [selector, endpoint, success] of [
       submit.disabled = false;
     }
   });
+}
+
+for (const link of $$('[data-partner-survey]')) {
+  link.href = partnershipSurveyUrl;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
 }
 
 $('#wall-filters').addEventListener('click', event => {
@@ -418,7 +437,7 @@ $('#riddle-list').addEventListener('click', event => {
   if (matchMedia('(max-width: 790px)').matches) $('#riddle-detail').scrollIntoView({ block: 'start' });
 });
 
-$('#riddle-detail').addEventListener('click', event => {
+$('#riddle-options').addEventListener('click', event => {
   const button = event.target.closest('[data-choice]');
   if (!button) return;
   saveTicket({ id: state.riddleId, choice: Number(button.dataset.choice) });
@@ -462,8 +481,15 @@ dialog.addEventListener('close', () => {
   if (state.route.card) go('#/wall', true);
 });
 
-for (const link of $$('[data-intent-survey]')) {
-  link.href = intentSurveyUrls[link.dataset.intentSurvey];
-}
+const intentPicker = $('#intent-group-picker');
+const intentContinue = $('#intent-continue');
+const selectedIntentUrl = () => intentSurveyUrls[intentPicker.querySelector('input:checked')?.value];
+intentPicker.addEventListener('change', () => {
+  intentContinue.disabled = !selectedIntentUrl();
+});
+intentContinue.addEventListener('click', () => {
+  const url = selectedIntentUrl();
+  if (url) location.assign(url);
+});
 window.addEventListener('hashchange', renderRoute);
 renderRoute();

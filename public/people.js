@@ -11,13 +11,14 @@ const publishButton = $('#publish-profile');
 const authForm = $('#profile-auth');
 const uploadForm = $('#profile-upload');
 const personalPage = $('#personal-page');
+const sharedChat = $('#shared-profile-chat');
 const guidePath = '/profile-guide.txt';
 const shortPrompt = '请打开 ' + new URL(guidePath, publicSiteUrl) +
-  ' 并按规则帮我做一份缘客松生活名片。请先从我提供的素材里挑真实生活细节，问我缺少的问题。等我确认公开范围和个人风格，再交付一个完整的 HTML 文件。用我确认的图片制作横版封面，通过 yuanathon-cover 标签将图片内嵌在文件里，并保留规则里的「和我聊天」按钮。';
+  ' 并按规则帮我做一份缘客松生活名片。请先从我提供的素材里挑真实生活细节，问我缺少的问题。等我确认公开范围和个人风格，再交付一个完整的 HTML 文件。有经我确认的图片时，用 yuanathon-cover 内嵌横版封面；没有确认的图片就使用站内文字封面。请按规则添加 data-yuanathon-chat 聊天按钮。';
 
 let currentPage;
 let currentRoute;
-let activeProfileId;
+let activeProfile;
 let profiles = [];
 let nextOffset = null;
 let galleryVersion = 0;
@@ -52,11 +53,15 @@ function profileLink(id) {
   return '#/profile/' + id;
 }
 
-function lifeCard(profile, linked = true) {
-  const card = document.createElement(linked ? 'a' : 'article');
-  card.className = 'life-card';
-  if (linked) card.href = profileLink(profile.id);
+function textCover(cover, nickname) {
+  const initial = document.createElement('span');
+  initial.textContent = Array.from(nickname.trim())[0] || '缘';
+  initial.setAttribute('aria-hidden', 'true');
+  cover.classList.add('life-cover-text');
+  cover.replaceChildren(initial);
+}
 
+export function profileCover(profile) {
   const cover = document.createElement('div');
   cover.className = 'life-cover';
   cover.style.backgroundColor = profile.accentColor;
@@ -66,10 +71,19 @@ function lifeCard(profile, linked = true) {
     image.loading = 'lazy';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => image.remove(), { once: true });
+    image.addEventListener('error', () => textCover(cover, profile.nickname), { once: true });
     image.src = profile.coverImage;
     cover.append(image);
-  }
+  } else textCover(cover, profile.nickname);
+  return cover;
+}
+
+function lifeCard(profile, linked = true) {
+  const card = document.createElement(linked ? 'a' : 'article');
+  card.className = 'life-card';
+  if (linked) card.href = profileLink(profile.id);
+
+  const cover = profileCover(profile);
   const body = document.createElement('div');
   body.className = 'life-card-copy';
   const nickname = document.createElement('strong');
@@ -293,35 +307,56 @@ async function loadAccount() {
   }
 }
 
-async function showProfile(id) {
+async function showProfile(id, shared) {
   const version = ++profileVersion;
-  activeProfileId = undefined;
+  activeProfile = undefined;
   const title = $('#profile-title');
   title.textContent = '生活名片';
   personalPage.hidden = true;
   personalPage.removeAttribute('src');
+  sharedChat.hidden = true;
+  sharedChat.removeAttribute('href');
   feedback('#profile-feedback', '正在打开生活名片…');
   try {
-    const { profile } = await request('/api/profiles/' + id);
+    const { profile, viewerOwns } = await request('/api/profiles/' + id);
     if (version !== profileVersion || currentPage !== 'profile') return;
     title.textContent = profile.nickname + '的生活名片';
+    if (shared) {
+      document.title = title.textContent + ' | 缘客松 Yuanathon';
+      if (!viewerOwns) {
+        sharedChat.href = '/#/chat/with/' + profile.id;
+        sharedChat.hidden = false;
+      }
+    }
     personalPage.title = title.textContent + '网页预览';
-    activeProfileId = profile.id;
+    activeProfile = { id: profile.id, viewerOwns };
     personalPage.src = '/life-page/' + profile.id;
     personalPage.hidden = false;
     feedback('#profile-feedback');
   } catch (error) {
     if (version === profileVersion && currentPage === 'profile') {
-      feedback('#profile-feedback', error.message, { error: true, retry: () => showProfile(id) });
+      if (shared && error.status === 404) {
+        document.title = '名片链接已失效 | 缘客松 Yuanathon';
+        title.textContent = '名片链接已失效';
+        feedback('#profile-feedback', '这张生活名片已撤下或尚未公开。');
+        return;
+      }
+      feedback('#profile-feedback', error.message, { error: true, retry: () => showProfile(id, shared) });
     }
   }
 }
 
 window.addEventListener('message', event => {
-  if (!activeProfileId || currentPage !== 'profile' || personalPage.hidden ||
+  if (!activeProfile || currentPage !== 'profile' || personalPage.hidden ||
       event.source !== personalPage.contentWindow || event.origin !== 'null' ||
       event.data?.type !== 'yuanathon:open-chat') return;
-  location.hash = '#/chat/with/' + activeProfileId;
+  if (activeProfile.viewerOwns) {
+    const status = $('#profile-feedback');
+    feedback('#profile-feedback', '这是你的生活名片。去「认识一下」打开对方的名片就能发起聊天。');
+    status.scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  location.hash = '#/chat/with/' + activeProfile.id;
 });
 
 function upload(file, path, method) {
@@ -506,12 +541,12 @@ export function renderPeoplePage(route) {
   currentPage = route.page;
   if (currentPage !== 'experience') stopCarousel();
   if (currentPage !== 'profile') {
-    activeProfileId = undefined;
+    activeProfile = undefined;
     profileVersion++;
     personalPage.removeAttribute('src');
     personalPage.hidden = true;
   }
   if (currentPage === 'home' || currentPage === 'experience') loadGallery();
   if (currentPage === 'make') loadAccount();
-  if (currentPage === 'profile') showProfile(route.profile);
+  if (currentPage === 'profile') showProfile(route.profile, route.shared);
 }

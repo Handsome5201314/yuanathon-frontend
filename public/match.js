@@ -1,5 +1,6 @@
 import { escapeText as e } from './cards.js';
 import { request } from './public-api.js';
+import { profileCover } from './people.js';
 
 const $ = selector => document.querySelector(selector);
 const statusLabel = { pending: '等待接受', accepted: '聊天中', declined: '邀请已结束', blocked: '联系已关闭' };
@@ -67,6 +68,10 @@ async function openProfileChat(current) {
   try {
     const lookup = await request('/api/match/with/' + current.profile);
     if (route !== current) return;
+    if (lookup.viewerOwns) {
+      panel.innerHTML = '<div class="match-panel"><h2>这是你的生活名片</h2><p class="match-muted">打开对方的名片就能发起聊天。</p><a class="text-link" href="#/experience">去认识一下 →</a></div>';
+      return;
+    }
     if (lookup.chat) {
       location.replace('#/chat/' + lookup.chat.id);
       return;
@@ -89,6 +94,44 @@ function cover(person) {
     : '<div class="match-cover match-cover-fallback" aria-hidden="true"></div>';
 }
 
+function sharePanel(person) {
+  const url = new URL('/p/' + person.profile, location.origin).href;
+  return `<details class="profile-share">
+    <summary class="button button-primary">分享名片</summary>
+    <section class="glass profile-share-panel" aria-labelledby="profile-share-title">
+      <header><h3 id="profile-share-title">分享我的生活名片</h3>
+        <button class="profile-share-close" type="button" data-match="close-share" aria-label="关闭分享">×</button>
+      </header>
+      <p>任何拿到链接的人都能查看</p>
+      <div class="profile-share-cover"></div>
+      <div class="profile-share-copy">
+        <input aria-label="名片链接" type="url" value="${e(url)}" readonly>
+        ${button('复制链接', 'copy-share', '', true)}
+      </div>
+      <p class="profile-share-status" role="status"></p>
+    </section>
+  </details>`;
+}
+
+function closeShare(details) {
+  details.open = false;
+  details.querySelector('summary').focus();
+}
+
+async function copyShare(control) {
+  const panel = control.closest('.profile-share-panel');
+  const input = panel.querySelector('input');
+  const status = panel.querySelector('[role="status"]');
+  try {
+    await navigator.clipboard.writeText(input.value);
+    status.textContent = '链接已复制。';
+  } catch {
+    input.focus();
+    input.select();
+    status.textContent = '链接已选中，可手动复制。';
+  }
+}
+
 async function center(current) {
   const region = $('#match-center');
   region.innerHTML = '<p class="feedback">正在打开个人中心…</p>';
@@ -99,7 +142,10 @@ async function center(current) {
     region.innerHTML = `<div class="match-center-grid">
       <section class="glass match-panel match-me">${cover(me)}<div>
         <h2>${e(me.nickname)}</h2><p>${e(me.intro || '为生活名片添一点真实的日常。')}</p>
-        <a class="button button-primary" href="#/make">管理名片</a>
+        <div class="profile-share-actions">
+          <a class="button ${me.profile ? 'button-outline' : 'button-primary'}" href="#/make">管理名片</a>
+          ${me.profile ? sharePanel(me) : ''}
+        </div>
       </div></section>
       <section class="glass match-panel"><h2>最近聊天</h2>
         ${chats.length ? chats.slice(0, 4).map(chat => chatLink(chat)).join('') : '<p class="match-muted">收到邀请和新消息会在这里出现。</p>'}
@@ -114,18 +160,18 @@ async function center(current) {
       </section>
       <section class="glass match-panel"><h2>我的展位</h2><p class="match-muted">查看展品、审核进度和策展小纸条。</p><a class="text-link" href="#/me">查看展位 →</a></section>
     </div><p class="feedback" id="match-center-status" role="status"></p>`;
+    if (me.profile) region.querySelector('.profile-share-cover').append(profileCover(me));
   } catch (error) { if (route === current) showProblem(region, error); }
 }
 
 async function profile(current) {
   const region = $('#match-profile-actions');
   const person = current.profile;
-  region.innerHTML = chatWithLink(person, '和我聊天', true);
+  region.replaceChildren();
   try {
     const data = await request('/api/match/center');
     if (route !== current) return;
     if (data.me.profile === person) {
-      region.replaceChildren();
       return;
     }
     const liked = data.interests.some(item => item.profile === person);
@@ -133,7 +179,9 @@ async function profile(current) {
       ${chatWithLink(person, '和我聊天', true)}
       <a class="button button-outline" href="#/analysis/${person}">看契合度</a><p class="feedback" id="match-profile-status" role="status"></p>`;
   } catch (error) {
-    if (route === current && error.status !== 401) {
+    if (route !== current) return;
+    region.innerHTML = chatWithLink(person, '和我聊天', true);
+    if (error.status !== 401) {
       const message = document.createElement('p');
       message.className = 'feedback';
       message.textContent = error.message;
@@ -282,6 +330,8 @@ $('#main').addEventListener('click', async event => {
   const { match: action, value } = control.dataset;
   const current = route;
   const path = '/api/match/chat/' + route.subject;
+  if (action === 'copy-share') return copyShare(control);
+  if (action === 'close-share') return closeShare(control.closest('.profile-share'));
   if (action === 'advice-panel') return advicePanel();
   if (action === 'close-advice') {
     $('#match-advice').hidden = true;
@@ -331,6 +381,13 @@ $('#main').addEventListener('click', async event => {
     }
   } catch (error) { if (route === current) feedback(error.message, true); }
   finally { pending = control.disabled = false; }
+});
+
+$('#match-center').addEventListener('keydown', event => {
+  const details = event.target.closest('.profile-share[open]');
+  if (event.key !== 'Escape' || !details) return;
+  event.preventDefault();
+  closeShare(details);
 });
 
 function clearTimerAndRead(current) {
@@ -401,7 +458,7 @@ export function renderMatchPage(next) {
   nonce = null;
   seen = 0;
   $('#match-advice').hidden = true;
-  if (route.page === 'profile') profile(next);
+  if (route.page === 'profile' && !next.shared) profile(next);
   if (route.page === 'center') center(next);
   if (route.page === 'chat') {
     const detail = Boolean(next.subject || next.profile);

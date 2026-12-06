@@ -6,10 +6,32 @@
 .match-panel { padding: clamp(15px, 2.5vw, 26px); min-width: 0; }
 .match-panel h2 { margin-bottom: 10px; }
 .match-muted { color: var(--muted); font-size: .9rem; margin-block: 6px 14px; }
-.match-me { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: center; }
+.match-me { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; }
 .match-cover { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; }
 .match-cover-fallback { background: #243f53 url("assets/room.webp") center / cover; }
 .match-me p { color: var(--muted); margin-bottom: 13px; }
+.profile-share-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.profile-share { position: relative; }
+.profile-share summary { list-style: none; }
+.profile-share summary::-webkit-details-marker { display: none; }
+.match-me:has(.profile-share[open]) { z-index: 2; }
+.profile-share-panel {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(390px, calc(100vw - 32px));
+  padding: 18px;
+  box-shadow: 0 16px 36px #040c1c90;
+}
+.profile-share-panel header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.profile-share-panel header h3 { font-size: 1.12rem; }
+.profile-share-close { border: 0; background: transparent; color: var(--ink); font-size: 1.42rem; width: 34px; height: 34px; }
+.profile-share-cover .life-cover { border-radius: 10px; }
+.profile-share-cover .life-cover img { object-fit: contain; }
+.profile-share-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+.profile-share-copy input { min-width: 0; padding: 8px 10px; border: 1px solid var(--winter-line); border-radius: 9px; background: #102137; color: var(--ink); }
+.profile-share-panel .profile-share-status { margin: 7px 0 0; color: var(--glow); font-size: .88rem; }
 .match-chat-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; text-decoration: none; padding: 10px 8px; border-radius: 9px; }
 .match-chat-link:hover, .match-chat-link[aria-current] { background: #234557; }
 .match-chat-link small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -53,6 +75,8 @@ details.match-controls { border-top: 1px solid var(--winter-line); display: bloc
 @media(max-width:790px) {
   .chat-page.frame { width: calc(100% - 26px); }
   .match-center-grid, .match-chat-grid, .match-chat-grid:has(.match-advice:not([hidden])) { grid-template-columns: 1fr; }
+  .profile-share { position: static; }
+  .profile-share-panel { inset-inline: 12px; width: auto; }
   .chat-page[data-chat-detail] .match-inbox { display: none; }
   .match-inbox { display: grid; }
   .match-messages { height: 46vh; }
