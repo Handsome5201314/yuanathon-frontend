@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1627">
+  <meta name="theme-color" content="#34477f">
   <meta name="description" content="缘客松 Yuanathon。一起逛展、解灯谜，也让聊得来的人认识你。">
+  <!-- Shared profile metadata -->
   <title>缘客松 Yuanathon</title>
-  <link rel="icon" href="assets/loveathon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="yuanathon.css">
-  <link rel="stylesheet" href="match.css">
-  <script type="module" src="app.js"></script>
+  <link rel="icon" href="/assets/loveathon.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/yuanathon.css">
+  <link rel="stylesheet" href="/match.css">
+  <link rel="stylesheet" href="/mist-gallery.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <a class="skip" id="skip-main" href="#main">跳到正文</a>
@@ -30,24 +32,29 @@
         <a class="mobile-nav-action" href="#/intent" data-nav="intent">登记意向</a>
       </nav>
       <a class="button button-primary header-action" data-nav="intent" href="#/intent">登记意向</a>
+      <a class="button button-outline" id="shared-profile-chat" hidden>和我聊天</a>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="view home" data-page="home">
       <div class="winter-hero">
-        <img class="winter-hero-image" src="assets/winter-gallery.png" width="1536" height="864" alt="" fetchpriority="high">
+        <img class="winter-hero-image" src="/assets/mist-gallery.webp" width="1536" height="1024" alt="" fetchpriority="high">
         <div class="frame winter-hero-inner">
           <div class="winter-hero-copy">
-            <h1 tabindex="-1">先有<em>缘</em>，<span>才谈恋</span></h1>
             <p class="winter-edition">缘起冬季场</p>
-            <p class="winter-intro">一起逛展、解灯谜，也让聊得来的人认识你。</p>
+            <h1 tabindex="-1">先有缘，<br>才谈恋</h1>
+            <p class="winter-intro">和新认识的人组队，把一道恋爱难题做成小作品。</p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#/intent/visit" data-intent-survey="visit">想来逛展</a>
-              <a class="button button-outline" href="#/intent/booth" data-intent-survey="booth">想展示自己</a>
+              <a class="button button-primary" href="#/riddles/long-distance-support">先玩一道关系灯谜</a>
+              <a class="text-link hero-intent" href="#/intent">登记参加意向</a>
             </div>
-            <p class="winter-note"><span aria-hidden="true"></span> 当前开放意向登记</p>
+            <p class="winter-note">无需登录，选一个回应就能看反馈。</p>
           </div>
+          <a class="hero-riddle" href="#/riddles/long-distance-support">
+            <strong><span aria-hidden="true">✦</span> 关系灯谜</strong>
+            <span>异地恋里，对方生病了，你会怎么开口？</span>
+          </a>
         </div>
       </div>
 
@@ -209,15 +216,27 @@
     </section>
 
     <section class="view frame inner-page intent-page" data-page="intent" hidden>
-      <header class="page-heading">
-        <div><h1 tabindex="-1">登记参加意向</h1><p>正式报名将在活动日期与场地确认后开放。</p></div>
-      </header>
       <div class="intent-layout">
+        <header class="page-heading intent-copy">
+          <a class="text-link back-link" href="#/home">← 活动首页</a>
+          <h1 tabindex="-1">登记参加意向</h1>
+          <p>正式报名将在活动日期与场地确认后开放。</p>
+        </header>
         <section class="glass interest-form" id="intent-group-picker" aria-labelledby="intent-group-heading">
-          <h2 id="intent-group-heading">想参加哪一组</h2>
-          <a class="button button-outline" href="#/intent/booth" data-intent-survey="booth">展位组 · 想展示自己</a>
-          <a class="button button-primary" href="#/intent/visit" data-intent-survey="visit">逛展组 · 想来逛展</a>
+          <fieldset class="intent-groups">
+            <legend id="intent-group-heading">你想怎么参加？</legend>
+            <label class="intent-choice">
+              <input type="radio" name="intent-group" value="booth">
+              <span><strong>想组队做作品</strong><small>和队友一起解题、创作和分享。</small></span>
+            </label>
+            <label class="intent-choice">
+              <input type="radio" name="intent-group" value="visit">
+              <span><strong>想来逛展认识人</strong><small>看看大家的作品，聊聊感兴趣的话题。</small></span>
+            </label>
+          </fieldset>
+          <button class="button button-primary" id="intent-continue" type="button" disabled>去飞书登记</button>
           <a class="text-link" href="#/intent/undecided">还没想好，先登记</a>
+          <p class="privacy-note">联系方式仅用于本次活动通知。</p>
         </section>
         <form class="glass interest-form" id="interest-form" hidden>
           <a class="text-link" href="#/intent">← 返回选择组别</a>
@@ -232,7 +251,6 @@
           <button class="button button-primary" type="submit">提交意向</button>
           <p class="feedback" role="status"></p>
         </form>
-        <img src="assets/winter-gallery.png" alt="冬夜暖光里的活动展馆示意" width="1536" height="864">
       </div>
     </section>
 
@@ -247,7 +265,7 @@
             <a class="button button-outline" href="/assets/yuanathon-one-pager.pdf" download>下载活动一页纸</a>
           </div>
         </div>
-        <figure><img src="assets/winter-gallery.png" alt="冬季活动展馆示意" width="1536" height="864"><figcaption>场景示意</figcaption></figure>
+        <figure><img src="/assets/mist-gallery.webp" alt="雾蓝冬夜里的玻璃展馆示意" width="1536" height="1024"><figcaption>场景示意</figcaption></figure>
       </div>
       <section class="partner-ways" aria-labelledby="partner-ways-heading">
         <h2 id="partner-ways-heading">可参与的环节</h2>
@@ -259,16 +277,9 @@
       </section>
       <section class="glass partner-contact" id="partner-contact" tabindex="-1">
         <h2>联系合作</h2>
-        <form class="interest-form" id="partner-form">
-          <label class="field">团队或机构名称<input name="team" maxlength="60" autocomplete="organization" required></label>
-          <div class="contact-fields">
-            <label class="field">联系渠道<select name="channel" required><option value="email">邮箱</option><option value="wechat">微信</option><option value="phone">手机</option></select></label>
-            <label class="field">联系方式<input name="contact" maxlength="100" required></label>
-          </div>
-          <label class="check-field"><input type="checkbox" name="consent" required><span>我同意组织者通过上述方式联系我</span></label>
-          <button class="button button-primary" type="submit">发送合作意向</button>
-          <p class="feedback" role="status"></p>
-        </form>
+        <p class="partner-contact-copy">场地、招募渠道、赛题想法，或工具、内容与传播支持，都可以在这里留下。填写飞书问卷即可，我们会通过你选择的方式联系你。</p>
+        <a class="button button-primary partner-contact-action" data-partner-survey href="https://pcnn9fg0x1wv.feishu.cn/share/base/form/shrcnMvc2ZBgYUkfRyJfMbGA9Od" target="_blank" rel="noopener noreferrer">填写合作意向 <span aria-hidden="true">↗</span></a>
+        <p class="partner-contact-note">问卷由飞书承载，你的回复与联系方式仅活动组织者可见。</p>
       </section>
       <p class="partner-print-only">合作入口 <a href="https://loveathon.tongyimoheai.top/#/partners">loveathon.tongyimoheai.top/#/partners</a></p>
     </section>
@@ -288,18 +299,29 @@
     </section>
 
     <section class="view frame inner-page" data-page="riddles" hidden>
-      <header class="page-heading">
-        <div><h1 tabindex="-1">关系灯谜台</h1><p>选一个你遇到过的卡点。读完答案，把一句愿意试试的话带走。</p></div>
-      </header>
       <div class="riddle-layout">
-        <aside class="riddle-index" aria-label="选择灯谜">
-          <div class="filter-row" id="riddle-filters" aria-label="按题材筛选"></div>
-          <div class="riddle-list" id="riddle-list"></div>
-        </aside>
-        <div class="riddle-content">
-          <article id="riddle-detail" class="glass riddle-detail"></article>
-          <section id="riddle-result" class="glass riddle-result" role="status" aria-live="polite" hidden></section>
+        <div class="riddle-scene">
+          <header class="page-heading">
+            <a class="text-link back-link" href="#/home">← 活动首页</a>
+            <h1 tabindex="-1">关系灯谜台</h1>
+            <p>游客可直接体验。</p>
+          </header>
+          <article id="riddle-detail" class="riddle-detail"></article>
+          <aside class="riddle-index" aria-label="选择灯谜">
+            <div class="filter-row" id="riddle-filters" aria-label="按题材筛选"></div>
+            <div class="riddle-list" id="riddle-list"></div>
+          </aside>
         </div>
+        <section class="glass riddle-content" aria-labelledby="riddle-answer-heading">
+          <h2 id="riddle-answer-heading">你会怎么开口？</h2>
+          <div class="answers" id="riddle-options" aria-label="选择一个做法"></div>
+          <section id="riddle-result" class="riddle-result" role="status" aria-live="polite" hidden></section>
+          <p class="riddle-privacy">示例反馈人人可看，你的选择仅保存在当前浏览器。</p>
+          <div class="riddle-actions">
+            <a class="button button-primary" href="#/intent">想来现场一起做</a>
+            <a class="text-link" href="#/experience">去看看大家</a>
+          </div>
+        </section>
       </div>
     </section>
 

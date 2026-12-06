@@ -27,9 +27,9 @@
 
 「和我聊天」按钮
 
-把下面的按钮和脚本原样放在 HTML 的 body 中。可以更改按钮样式。点击时由缘客松官网根据当前打开的名片找到对方，进入聊天室。把 HTML 单独打开时，按钮会说明在官网名片页使用。
+把下面的按钮和脚本放在 HTML 的 body 中，保留 `data-yuanathon-chat` 属性。按钮样式可以改。官网会根据访客当前打开的名片进入对应的聊天室。请勿把按钮连到官网首页，也无需填写账号 ID。把 HTML 单独打开时，按钮会提示在官网名片页使用。
 
-<button type="button" id="yuanathon-chat">和我聊天</button>
+<button type="button" id="yuanathon-chat" data-yuanathon-chat>和我聊天</button>
 <p id="yuanathon-chat-help" role="status" hidden>请从缘客松官网打开这张名片后使用聊天。</p>
 <script>
   document.getElementById('yuanathon-chat').addEventListener('click', function () {
@@ -47,7 +47,7 @@
 
 <meta name="yuanathon-cover" content="data:image/jpeg;base64,这里替换成真实图片的完整Base64">
 
-上面的标签只是写法示例。交付时请使用实际的图片格式和完整数据。如果只能使用公开图片链接，省略这个标签，把 HTTPS 直链写入下方的 coverImage。如果我没有提供或确认封面，省略这个标签并把 coverImage 留空。不要把 Base64 数据写进 JSON。
+上面的标签只是写法示例。交付时请使用实际的图片格式和完整数据。如果只能使用公开图片链接，省略这个标签，把 HTTPS 直链写入下方的 coverImage。如果我没有提供或确认图片，省略这个标签、将 coverImage 留空，并为 accentColor 选择与网页一致的主题色。网站会用公开昵称和主题色生成文字封面。不要把 Base64 数据写进 JSON。
 
 在 head 内加入下面的 JSON 数据，换成经我确认的内容。signals 里的三个字段各最多 90 字，只填写确实希望公开给访客看的信息。缺少哪个就省去哪个，字号和标签顺序以小屏易扫读为准。
 

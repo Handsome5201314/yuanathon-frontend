@@ -85,6 +85,28 @@ a.life-card:hover { border-color: var(--glow); }
   overflow: hidden;
 }
 .life-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.life-cover-text {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #fff3e2;
+  background-image: linear-gradient(135deg, #060e1a1a, #06101ebe),
+    repeating-linear-gradient(135deg, #ffffff13 0 1px, transparent 1px 14px);
+}
+.life-cover-text span {
+  display: grid;
+  place-items: center;
+  height: 70%;
+  aspect-ratio: 1;
+  border: 1px solid #fff3e26b;
+  border-radius: 50%;
+  background: #0b152547;
+  font-family: "Songti SC", SimSun, serif;
+  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.home-people-preview .life-cover-text span { font-size: clamp(2.5rem, 4vw, 3.25rem); }
 .life-card-copy { padding: 15px 18px 17px; }
 .life-card-copy strong { font-size: clamp(1.05rem, 2vw, 1.45rem); overflow-wrap: anywhere; }
 .life-card-copy p { color: #374b5c; line-height: 1.4; margin-top: 4px; overflow-wrap: anywhere; }
@@ -133,6 +155,20 @@ a.life-card:hover { border-color: var(--glow); }
 .profile-view { padding-block: 28px 42px; }
 .profile-view-heading h1 { font-size: clamp(1.55rem, 4vw, 2.6rem); margin-bottom: 16px; }
 #personal-page { display: block; width: 100%; height: max(76svh, 540px); border: 1px solid var(--winter-line); border-radius: 14px; background: var(--winter-paper); }
+body:not([data-shared-profile]) #shared-profile-chat { display: none; }
+[data-shared-profile] :is(.site-nav, .mobile-menu, .header-action, .site-footer, .profile-view .back-link, .match-profile-actions) { display: none; }
+[data-shared-profile] .header-row { grid-template-columns: minmax(0, 1fr) auto; min-height: 64px; padding-block: 0; }
+[data-shared-profile] .profile-view { width: min(1100px, 100%); padding-block: 0; }
+[data-shared-profile] .profile-view-heading { margin: 20px 16px 0; }
+[data-shared-profile] #profile-feedback:not(:empty) { margin: 12px 16px; }
+[data-shared-profile] .profile-view:has(#personal-page:not([hidden])) .profile-view-heading {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-shared-profile] #personal-page { height: calc(100dvh - 65px); border: 0; border-radius: 0; }
 .interest-form { display: grid; gap: 14px; padding: clamp(17px, 3vw, 31px); }
 .interest-form .field { margin: 0; }
 .interest-form fieldset { margin: 0; }
@@ -156,7 +192,9 @@ a.life-card:hover { border-color: var(--glow); }
 .partner-ways article { padding: 17px 0; border-top: 1px solid var(--winter-line); }
 .partner-ways p { margin-top: 6px; color: var(--muted); }
 .partner-contact { max-width: 610px; padding: 20px 26px; scroll-margin-top: 90px; }
-.partner-contact .interest-form { padding-inline: 0; }
+.partner-contact-copy { margin-top: 10px; color: var(--muted); max-width: 46ch; }
+.partner-contact-action { margin-top: 16px; }
+.partner-contact-note { margin-top: 12px; color: var(--muted); font-size: .84rem; }
 .partner-print-only { display: none; }
 
 @media (max-width: 790px) {

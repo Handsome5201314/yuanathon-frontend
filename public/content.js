@@ -11,6 +11,8 @@ export const intentSurveyUrls = Object.freeze({
   booth: 'https://pcnn9fg0x1wv.feishu.cn/share/base/shrcnSoAtMtqQXSqaEfFpkbWrVe',
 });
 
+export const partnershipSurveyUrl = 'https://pcnn9fg0x1wv.feishu.cn/share/base/form/shrcnMvc2ZBgYUkfRyJfMbGA9Od';
+
 export const formats = {
   room: '理想房间与饭盒',
   story: '影像与故事',
@@ -65,6 +67,16 @@ export const riddles = [
       { text: '问问那只纸鹤的来历', signal: '从一件小事开口', note: '说出你真的留意到的细节，让对方决定想分享多少。', say: '我记住了你饭盒里的那只纸鹤。它有什么故事吗？' },
       { text: '分享一个自己的小习惯', signal: '先交出一点真实', note: '简短地分享相似的经历，给对方一个轻松接话的机会。', say: '我家也会在饭盒里塞小便签。你平时也喜欢留字条吗？' },
       { text: '留一枚回声，等到现场再聊', signal: '选一个舒服的节奏', note: '慢一点也可以。见面时先确认对方愿不愿意聊。', say: '我很喜欢你的卡片。你现在方便聊两句吗？' },
+    ],
+  },
+  {
+    id: 'long-distance-support', kind: 'real', topic: '异地相处',
+    title: '异地恋里，对方生病了，你赶不过去。',
+    story: '对方发消息说今天不舒服，想让你陪一会儿。你今晚赶不回去，手机就在手边。',
+    choices: [
+      { text: '先问现在最需要什么', signal: '先听听对方的需要', note: '先让对方说出此刻想要的陪伴，再一起决定怎么做。', say: '你现在最需要什么？我想陪你想个办法。' },
+      { text: '约个时间打电话', signal: '留一段专心听的时间', note: '先问现在方不方便，如果对方想休息，就约个彼此都方便的时间。', say: '你现在方便通话吗？想先休息的话，我晚点再打给你。' },
+      { text: '问问能帮忙安排什么', signal: '把关心落到一件小事', note: '问对方愿意接受哪种帮助，让对方自己决定需要什么。', say: '有没有一件事我现在能帮你处理？你可以直接告诉我。' },
     ],
   },
   {
